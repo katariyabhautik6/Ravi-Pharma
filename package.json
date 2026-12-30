@@ -1,0 +1,9 @@
+{
+  "name": "ravi-pharma-workspace",
+  "private": true,
+  "scripts": {
+    "dev": "npm --prefix \"Ravi Pharma\" run dev",
+    "build": "npm --prefix \"Ravi Pharma\" run build",
+    "preview": "npm --prefix \"Ravi Pharma\" run preview"
+  }
+}

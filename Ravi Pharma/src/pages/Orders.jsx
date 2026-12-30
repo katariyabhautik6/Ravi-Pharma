@@ -50,7 +50,7 @@ export default function Orders() {
         group={{ label: 'Delivery person', of: (b) => b.transporter }}
         statuses={[...STATUSES.map((s) => ({ label: s, test: (b) => b.delivery === s })), { label: 'Delayed', test: late }]}
         {...billActions(true)}
-        edit={(b) => ['Update delivery', () => openDelivery(b)]}
+        edit={(b) => (b.delivery !== 'Delivered' ? ['Update delivery', () => openDelivery(b)] : null)}
         menu={(b) => [
           ['Update delivery / dispatch', () => openDelivery(b)],
           ...(b.delivery === 'Pending' ? [['Mark dispatched', () => openDelivery(b, 'Dispatched')]] : []),
@@ -65,9 +65,11 @@ export default function Orders() {
             render: (b) => (
               <div className="cust-cell">
                 <span><b>{b.customer}</b><small className="sub">{[b.address, b.phone].filter(Boolean).join(' · ')}</small></span>
-                <button type="button" className="btn mini-btn" onClick={(e) => (e.stopPropagation(), openDelivery(b))} title="Update delivery / dispatch">
-                  Update
-                </button>
+                {b.delivery !== 'Delivered' && (
+                  <button type="button" className="btn mini-btn" onClick={(e) => (e.stopPropagation(), openDelivery(b))} title="Update delivery / dispatch">
+                    Update
+                  </button>
+                )}
               </div>
             ),
           },
@@ -77,9 +79,13 @@ export default function Orders() {
           {
             label: 'Status',
             render: (b) => (
-              <button type="button" className="badge-btn" onClick={(e) => (e.stopPropagation(), openDelivery(b))} title="Update delivery / dispatch">
-                <DeliveryBadge value={b.delivery} />
-              </button>
+              b.delivery === 'Delivered'
+                ? <DeliveryBadge value={b.delivery} />
+                : (
+                  <button type="button" className="badge-btn" onClick={(e) => (e.stopPropagation(), openDelivery(b))} title="Update delivery / dispatch">
+                    <DeliveryBadge value={b.delivery} />
+                  </button>
+                )
             ),
           },
         ]}
@@ -106,6 +112,11 @@ export default function Orders() {
         >
           {(bind, v, setValues) => {
             const picked = live.find((b) => b.id === v.billId)
+            const statusChoices = picked?.delivery === 'Dispatched'
+              ? ['Dispatched', 'Delivered']
+              : picked?.delivery === 'Delivered'
+                ? ['Delivered']
+                : STATUSES
             return (
               <>
                 {!edit.locked && (
@@ -136,7 +147,7 @@ export default function Orders() {
 
                 <h3 className="form-section">Delivery status</h3>
                 <div className="status-picks wide" role="group" aria-label="Delivery status">
-                  {STATUSES.map((s) => (
+                  {statusChoices.map((s) => (
                     <button
                       key={s}
                       type="button"
